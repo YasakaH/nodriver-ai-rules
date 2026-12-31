@@ -23,4 +23,9 @@ jobs:
       - name: Run the claim checks
         run: python tests/test_rules_claims.py
       - name: Run the starter script
-        run: HEADLESS=1 TARGET_URL=https://example.com python starter/main.py
+        run: |
+          cd starter
+          # The runner blocks Chrome's sandbox, so start the browser without it here.
+          sed -i 's/headless=HEADLESS)/headless=HEADLESS, sandbox=False)/' main.py
+          grep -n "uc.start" main.py
+          HEADLESS=1 TARGET_URL=https://example.com python main.py

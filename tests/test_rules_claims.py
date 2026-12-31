@@ -22,7 +22,8 @@ from urllib.parse import urlsplit
 import nodriver as uc
 
 ROOT = Path(__file__).resolve().parent.parent
-ARGS = ["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []
+# GitHub-hosted Ubuntu runners block Chrome's sandbox, so turn it off there.
+SANDBOX = not (os.environ.get("GITHUB_ACTIONS") == "true" or (hasattr(os, "geteuid") and os.geteuid() == 0))
 RESULTS = []
 
 PAGE = b"""<html><head><title>Rules test</title></head><body>
@@ -109,7 +110,7 @@ async def run(site_port, proxy_port):
     url = f"http://127.0.0.1:{site_port}/"
     profile = tempfile.mkdtemp(prefix="ndrules_profile_")
 
-    browser = await uc.start(headless=True, browser_args=ARGS, user_data_dir=profile)
+    browser = await uc.start(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
         tab = await browser.get(url)
 
@@ -159,7 +160,7 @@ async def run(site_port, proxy_port):
     await asyncio.sleep(2)
 
     # 5. profile kept between runs
-    browser = await uc.start(headless=True, browser_args=ARGS, user_data_dir=profile)
+    browser = await uc.start(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
         await browser.get(url)
         names = [c.name for c in await browser.cookies.get_all()]
@@ -170,7 +171,7 @@ async def run(site_port, proxy_port):
 
     temp_dirs = []
     for _ in range(2):
-        browser = await uc.start(headless=True, browser_args=ARGS)
+        browser = await uc.start(headless=True, sandbox=SANDBOX)
         temp_dirs.append(browser.config.user_data_dir)
         browser.stop()
         await asyncio.sleep(2)
