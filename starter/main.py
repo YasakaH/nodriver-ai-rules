@@ -21,6 +21,7 @@ async def main():
     browser = await uc.start(headless=HEADLESS)
     try:
         tab = await browser.get(URL)
+        await tab.sleep(1)  # give the page a moment to finish loading
 
         paragraph = await tab.select("p", timeout=10)
         if paragraph is None:
