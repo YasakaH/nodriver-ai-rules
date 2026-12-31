@@ -16,14 +16,16 @@ Unofficial community project. Not affiliated with the nodriver project.
 | [`starter/main.py`](starter/main.py) | A small, tested nodriver starter script |
 | [`tests/test_rules_claims.py`](tests/test_rules_claims.py) | Checks that the behaviour described in the rules is real |
 
-The rules cover:
+The rules are general guardrails:
 
-- async patterns: what to `await`, and closing the browser with `browser.stop()` in `finally`
-- `tab.select()` and `tab.find()` returning `None` when nothing matches
-- getting dicts and lists back from `tab.evaluate()`
-- proxies with a username and password through `browser.create_context()`
-- browser profiles: `user_data_dir`, temporary profiles, and one folder per browser running at the same time
+- async basics: what to await, and closing the browser with browser.stop() in finally
+- tab.select() and tab.find() returning None when nothing matches
+- checking what tab.evaluate() returns
+- knowing that a proxy login is not handled by the --proxy-server flag
+- knowing that browser profiles are kept in user_data_dir and locked while in use
 - headless mode, screenshots and cookies
+
+They point to the books for the deeper patterns: retries, stealth, session reuse, proxy pools and deployment.
 
 ## Use it
 

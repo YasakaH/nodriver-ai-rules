@@ -26,6 +26,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SANDBOX = not (os.environ.get("GITHUB_ACTIONS") == "true" or (hasattr(os, "geteuid") and os.geteuid() == 0))
 RESULTS = []
 
+
+async def start_browser(**kwargs):
+    """Start Chrome, retrying if a busy CI runner fails the first launch."""
+    for attempt in range(1, 6):
+        try:
+            return await uc.start(**kwargs)
+        except Exception:
+            if attempt == 5:
+                raise
+            await asyncio.sleep(3)
+
 PAGE = b"""<html><head><title>Rules test</title></head><body>
 <h1 id="x">Hello</h1><input id="i">
 <script>document.cookie = "seen=yes; path=/";</script>
@@ -110,7 +121,7 @@ async def run(site_port, proxy_port):
     url = f"http://127.0.0.1:{site_port}/"
     profile = tempfile.mkdtemp(prefix="ndrules_profile_")
 
-    browser = await uc.start(headless=True, sandbox=SANDBOX, user_data_dir=profile)
+    browser = await start_browser(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
         tab = await browser.get(url)
 
@@ -160,7 +171,7 @@ async def run(site_port, proxy_port):
     await asyncio.sleep(2)
 
     # 5. profile kept between runs
-    browser = await uc.start(headless=True, sandbox=SANDBOX, user_data_dir=profile)
+    browser = await start_browser(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
         await browser.get(url)
         names = [c.name for c in await browser.cookies.get_all()]
@@ -171,7 +182,7 @@ async def run(site_port, proxy_port):
 
     temp_dirs = []
     for _ in range(2):
-        browser = await uc.start(headless=True, sandbox=SANDBOX)
+        browser = await start_browser(headless=True, sandbox=SANDBOX)
         temp_dirs.append(browser.config.user_data_dir)
         browser.stop()
         await asyncio.sleep(2)
