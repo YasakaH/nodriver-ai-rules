@@ -22,6 +22,22 @@ jobs:
           google-chrome --version
       - name: Install Xvfb
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+      - name: Temporary diagnostics
+        run: |
+          cat > /tmp/d.py <<'PY'
+          import nodriver as uc, asyncio, time
+          async def m():
+              for kw in [dict(headless=True, sandbox=False), dict(headless=True, sandbox=False, browser_executable_path="/usr/bin/google-chrome"), dict(headless=True, sandbox=False, browser_executable_path="/usr/bin/google-chrome")]:
+                  t=time.monotonic()
+                  try:
+                      b = await uc.start(**kw); print("diag OK", kw, round(time.monotonic()-t,1)); b.stop(); await asyncio.sleep(2)
+                  except Exception as e:
+                      print("diag FAIL", kw, round(time.monotonic()-t,1))
+          uc.loop().run_until_complete(m())
+          PY
+          python /tmp/d.py 2>&1 | grep diag || true
+          ls -la /usr/bin/google-chrome /opt/google/chrome/chrome 2>&1 || true
+          python tests/test_rules_claims.py 2>&1 | grep -E "checks passed|Error" | tail -3 || true
       - name: Run the claim checks
         run: xvfb-run -a python tests/test_rules_claims.py
       - name: Run the starter script
