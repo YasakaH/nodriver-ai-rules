@@ -22,6 +22,23 @@ jobs:
           google-chrome --version
       - name: Install Xvfb
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+      - name: Warm up Chrome
+        run: |
+          cat > /tmp/warm.py <<'PY'
+          import nodriver as uc, asyncio
+          async def m():
+              for i in range(4):
+                  try:
+                      b = await uc.start(headless=True, sandbox=False)
+                      print("warm-up launch ok")
+                      b.stop()
+                      return
+                  except Exception:
+                      print("warm-up launch failed, retrying")
+                      await asyncio.sleep(3)
+          uc.loop().run_until_complete(m())
+          PY
+          xvfb-run -a python /tmp/warm.py 2>&1 | grep warm-up || true
       - name: Run the claim checks
         run: xvfb-run -a python tests/test_rules_claims.py
       - name: Run the starter script
