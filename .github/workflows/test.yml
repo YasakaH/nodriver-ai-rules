@@ -20,12 +20,14 @@ jobs:
         run: |
           python -m pip install nodriver==0.50.99
           google-chrome --version
+      - name: Install Xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
       - name: Run the claim checks
-        run: python tests/test_rules_claims.py
+        run: xvfb-run -a python tests/test_rules_claims.py
       - name: Run the starter script
         run: |
           cd starter
           # The runner blocks Chrome's sandbox, so start the browser without it here.
           sed -i 's/headless=HEADLESS)/headless=HEADLESS, sandbox=False)/' main.py
           grep -n "uc.start" main.py
-          HEADLESS=1 TARGET_URL=https://example.com python main.py
+          HEADLESS=1 TARGET_URL=https://example.com xvfb-run -a python main.py
