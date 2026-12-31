@@ -1,0 +1,26 @@
+name: Test rule claims
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install nodriver 0.50.99 and show Chrome version
+        run: |
+          python -m pip install nodriver==0.50.99
+          google-chrome --version
+      - name: Run the claim checks
+        run: python tests/test_rules_claims.py
+      - name: Run the starter script
+        run: HEADLESS=1 TARGET_URL=https://example.com python starter/main.py
