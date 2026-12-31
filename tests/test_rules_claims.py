@@ -124,6 +124,7 @@ async def run(site_port, proxy_port):
     browser = await start_browser(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
         tab = await browser.get(url)
+        await tab.sleep(1)
 
         # 1. async
         pending = tab.evaluate("1")
@@ -173,7 +174,8 @@ async def run(site_port, proxy_port):
     # 5. profile kept between runs
     browser = await start_browser(headless=True, sandbox=SANDBOX, user_data_dir=profile)
     try:
-        await browser.get(url)
+        tab = await browser.get(url)
+        await tab.sleep(1)
         names = [c.name for c in await browser.cookies.get_all()]
         check("user_data_dir keeps cookies after a restart", "seen" in names, repr(names))
     finally:
